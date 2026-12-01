@@ -3,7 +3,7 @@
 # the excuse-comments standard bans). Finish the code, or open an issue and link
 # it on the same line, like TODO(#12).
 set -uo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)" || exit
 
 comment='(?:^|\s)(?:#|//|/\*|\*|<!--)\s?'
 excuse="(?i:\b(?:for now\b|hacky?\b|kludge|stopgap|band-?aid|quick (?:fix|hack)|good enough|not (?:yet )?implemented|temporar(?:y|ily) (?:fix|workaround|hack|solution|measure|patch|disabl|skip|bypass|hard-?cod)|(?:will|we'll|to) (?:fix|enhance|implement|handle|clean up|improve)(?: (?:this|it|that))? later))"
