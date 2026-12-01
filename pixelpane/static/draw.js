@@ -410,7 +410,7 @@ $('#save').onclick = async () => {
 
 // This browser keeps your work, so a reload doesn't lose it.
 function keep() {
-  try { localStorage.setItem(STORE, JSON.stringify({width: W, height: H, ms, cur, frames: frames.map(f => b64(Uint8Array.from(f)))})); } catch (e) {}
+  try { localStorage.setItem(STORE, JSON.stringify({width: W, height: H, ms, cur, frames: frames.map(f => b64(Uint8Array.from(f)))})); } catch (e) {} // storage blocked or full (private window): drawing still works, a reload just starts over
 }
 function loadSaved(d) {
   if (!d || d.width !== W || d.height !== H || !d.frames?.length) return false;
@@ -439,7 +439,7 @@ async function init() {
   $('#wrap').style.setProperty('--cells', W);
   $('#preview').style.width = '160px';
   $('.panel').style.setProperty('--led', (160 / W) + 'px');
-  let local = null; try { local = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+  let local = null; try { local = JSON.parse(localStorage.getItem(STORE)); } catch (e) {} // storage blocked or the saved copy is damaged: start from the board
   const board = sk.width === W && sk.height === H ? sk : null;
   // Draw picks up what's on the board (it may have been drawn on another phone); Animate
   // keeps your own loop, else starts from the board's if that's an animation.

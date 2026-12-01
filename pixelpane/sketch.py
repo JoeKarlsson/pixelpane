@@ -2,10 +2,13 @@
 plays. The pages send the whole drawing many times a second while you draw, so it
 lives in memory and is written to disk only once the drawing stops changing."""
 import base64
+import logging
 import threading
 from pathlib import Path
 
 from PIL import Image, PngImagePlugin
+
+log = logging.getLogger("pixelpane.sketch")
 
 MAX_FRAMES = 64
 MIN_MS, MAX_MS = 20, 5000
@@ -69,8 +72,10 @@ class Sketch:
                 self.ms = int(im.info.get("ms", 150))
             w, h = strip.width, strip.height // n
             self.frames = [strip.crop((0, i * h, w, (i + 1) * h)) for i in range(n)]
-        except (OSError, ValueError, ZeroDivisionError):
+        except FileNotFoundError:  # nothing drawn yet
             pass
+        except (OSError, ValueError, ZeroDivisionError):
+            log.warning("can't read the saved drawing %s, starting blank", path, exc_info=True)
 
     def get(self):
         with self.lock:

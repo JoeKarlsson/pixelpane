@@ -73,7 +73,7 @@ def host_allowed(host, extra=()):
     try:
         ipaddress.ip_address(name)
         return True
-    except ValueError:
+    except ValueError:  # not an IP address, so it's a name: checked below
         pass
     env = {h.strip().lower() for h in os.environ.get("PIXELPANE_ALLOWED_HOSTS", "").split(",") if h.strip()}
     return name.rstrip(".") in local_names() | env | {h.lower() for h in extra}

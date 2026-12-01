@@ -71,6 +71,13 @@ class SketchTest(unittest.TestCase):
         frames, ms, _ = again.get()
         self.assertEqual((len(frames), ms, frames[1].getpixel((3, 3))), (2, 80, (7, 7, 7)))
 
+    def test_damaged_drawing_starts_blank_and_says_so(self):
+        with self.assertNoLogs("pixelpane.sketch"):
+            self.assertEqual(Sketch(VAR / "none.png").get()[0], [])   # nothing drawn yet is normal
+        (VAR / "bad.png").write_bytes(b"not a png")
+        with self.assertLogs("pixelpane.sketch", "WARNING"):
+            self.assertEqual(Sketch(VAR / "bad.png").get()[0], [])
+
     def test_pages(self):
         for path in ("/draw", "/animate"):
             r = self.client.get(path)

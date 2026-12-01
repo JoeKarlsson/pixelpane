@@ -313,7 +313,7 @@ def main():
              ", ".join(n for n in plugin.PLUGINS if plugin.enabled(state.config, n)))
     try:
         player.run(stop)
-    except KeyboardInterrupt:
+    except KeyboardInterrupt:  # Ctrl-C is how you stop it when run by hand; finally clears the board
         pass
     finally:
         stop.set()

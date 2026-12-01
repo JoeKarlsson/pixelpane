@@ -1,5 +1,6 @@
 """Config, runtime state, pushed data and the GIF library."""
 import json
+import logging
 import os
 import re
 import threading
@@ -14,6 +15,7 @@ from . import plugin, schedule, seasons
 from .gfx import H, W
 from .sketch import Sketch
 
+log = logging.getLogger("pixelpane.state")
 HOME = Path(os.environ.get("PIXELPANE_HOME", "/opt/pixelpane"))
 VAR = Path(os.environ.get("PIXELPANE_STATE", "/var/lib/pixelpane"))
 DEFAULTS = json.loads(Path(__file__).with_name("default_config.json").read_text())
@@ -269,7 +271,7 @@ class GifLibrary:
         try:
             _atomic_write(self.plays_path, self.plays)
         except OSError:
-            pass
+            log.warning("can't save play counts to %s", self.plays_path, exc_info=True)
 
     def _files(self, root, sub):
         d = root / sub if sub else root

@@ -47,7 +47,7 @@ def _bad_air(ctx):
         try:
             if str(item.get("kind")).lower() == "aqi" and float(item.get("value")) > 150:
                 return True
-        except (TypeError, ValueError):
+        except (TypeError, ValueError):  # a sensor that's unavailable has no number: it isn't bad air
             pass
     return False
 
@@ -63,7 +63,7 @@ def ambient_choices(ctx):
         temp = float(wx["temp"])
         if str(wx.get("unit", "F")).upper().startswith("C"):
             temp = temp * 9 / 5 + 32
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError):  # no usable temperature: choose by condition alone
         pass
     if cond in ("rainy", "pouring", "lightning-rainy", "lightning"):
         return ["ripples"]
