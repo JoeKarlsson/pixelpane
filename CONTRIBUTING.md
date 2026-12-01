@@ -25,6 +25,7 @@ PIXELPANE_FAKE=1 PIXELPANE_HOME=. PIXELPANE_STATE=/tmp/pixelpane .venv/bin/pytho
 
 ```bash
 .venv/bin/python -m pyflakes pixelpane tests/*.py
+tools/check-excuse-comments.sh   # no "for now" or bare TODO: finish it, or TODO(#issue)
 PYTHON=.venv/bin/python tools/test.sh
 ```
 
