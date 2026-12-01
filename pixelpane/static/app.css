@@ -50,6 +50,9 @@ body { margin: 0; min-height: 100svh; color: var(--text); background: var(--bg);
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 a { color: var(--live-ink); }
 main { --gap: 48px; max-width: 1040px; margin: 0 auto; padding: var(--gap) 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+/* board unreachable (pollBoard, common.js): what's below is its last known state, so it fades back */
+main { transition: opacity var(--dur-enter) var(--ease-enter), filter var(--dur-enter) var(--ease-enter); }
+.offline main { opacity: .35; filter: grayscale(1); }   /* design-ok: dims the whole stale page, not a translucent color */
 /* header and footer sit outside <main> in the same column */
 body > header, body > footer { max-width: 1040px; margin: 0 auto; padding-inline: 16px; }
 body > header { padding-top: 16px; }

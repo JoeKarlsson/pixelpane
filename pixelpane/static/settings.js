@@ -429,7 +429,7 @@ load().then(() => {
     document.documentElement.classList.remove('preload');
   });
 // /api/health (under 1 KB) has everything these redraw except the plugin list, which loads with the page and after saves
-setInterval(() => { if (!document.hidden) api('/api/health').then(h => { S = {...S, ...h}; drawStatus(); drawSystem(); }).catch(() => {}); }, 15000);
+setInterval(() => { if (!document.hidden) pollBoard().then(h => { if (h) { S = {...S, ...h}; drawStatus(); drawSystem(); } }); }, 15000);
 // settings.html opens it (no flash on wide screens); close it where it doesn't fit beside the 1040px column
 $('.minipreview').open = matchMedia('(min-width: 1360px)').matches;
 // streams only while it's open: a closed preview costs the Pi nothing

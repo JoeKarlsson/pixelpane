@@ -112,6 +112,21 @@ function showStatus(S) {
   const v = document.getElementById('footver');
   if (v) v.textContent = S.version || '';
 }
+// The board is on the office power strip, so it going away is normal, not an error. A poll
+// that can't reach it marks the page offline: the header says so, and <main> is dimmed and
+// inert (app.css), so the last scene isn't shown as live and nothing sends to a board that
+// isn't there. Pages keep polling at their usual rate; the first answer brings the page back.
+// Resolves with the reply, or undefined while the board is offline.
+function pollBoard(path = '/api/health') {
+  return api(path).then(reply => { showBoardOffline(false); return reply; }, () => { showBoardOffline(true); });
+}
+function showBoardOffline(offline) {
+  if (document.documentElement.classList.contains('offline') === offline) return;
+  document.documentElement.classList.toggle('offline', offline);
+  const main = document.querySelector('main');
+  if (main) main.inert = offline;
+  if (offline) $('#stat').textContent = 'Board offline';   // showStatus puts the vitals back on the next answer
+}
 
 // --- plugin settings forms (control page dialogs and the Settings page) ---------
 

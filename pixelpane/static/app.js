@@ -9,7 +9,8 @@ const coarsePointer = matchMedia('(pointer: coarse)');
 
 // The timer and Power only need /api/health (under 1 KB); the full state (36 KB) loads in init.
 async function refresh() {
-  S = {...S, ...await api('/api/health')};
+  const h = await pollBoard(); if (!h) return;
+  S = {...S, ...h};
   const sch = S.schedule || {};
   // the label is the state (no aria-pressed as well, or screen readers say it twice); keeps its width
   setLabel($('#power'), !S.power ? 'Power: OFF' : sch.off ? 'Power: OFF (schedule)' : 'Power: ON');
@@ -182,12 +183,12 @@ function prettyScene(label, entry) {
 }
 
 async function pollNow() {
-  const h = await api('/api/health');
+  const h = await pollBoard(); if (!h) return;
   const n = h.now || {};
   $('#nowsrc').textContent = (SOURCE[n.source] || (() => n.source || '…'))(n);
   const name = n.source === 'notification' ? `Notification · ${n.text || ''}` : prettyScene(h.scene, n.entry);
   const shown = $('#nowscene').textContent;
-  applyLive(h.live_color);
+  showStatus(h);   // the page color, and the vitals back right away after the board was offline
   if (shown !== name) {   // swaps at once, like the board itself
     const parts = name.split(' · ');   // the name itself in the board's dots; what kind of scene it is underneath
     $('#nowscene').textContent = name;
@@ -244,10 +245,10 @@ function setBar(n, pct) {
 
 // Everything else updates on a timer, paused while the tab is in the background.
 const live = fn => () => { if (!document.hidden) fn(); };
-setInterval(live(() => pollNow().catch(() => {})), 2000);
+setInterval(live(pollNow), 2000);
 setInterval(live(refresh), 10000);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { refresh(); pollNow().catch(() => {}); }
+  if (!document.hidden) { refresh(); pollNow(); }
 });
 // The preview streams only while it's on screen (each stream costs the Pi CPU).
 let previewOnScreen = true;

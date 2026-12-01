@@ -368,7 +368,7 @@ $('#gup').onclick = async () => {
 };
 
 // The status pill only needs /api/health (under 1 KB), not the whole state (36 KB).
-setInterval(() => { if (!document.hidden) api('/api/health').then(showStatus).catch(() => {}); }, 10000);
+setInterval(() => { if (!document.hidden) pollBoard().then(h => h && showStatus(h)); }, 10000);
 init().catch(e => $('#stat').textContent = 'error: ' + e.message)
   .finally(() => {
     $('main').removeAttribute('aria-busy');   // reveal once drafts and GIFs are in: nothing shifts

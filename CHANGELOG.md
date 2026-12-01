@@ -7,6 +7,10 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ### Fixed
 
+- A page left open while the board is off (it's on the office power strip) now says "Board offline"
+  in the header and dims everything below it, instead of showing the last scene as if it were still
+  playing and toasting a fetch error every 10 seconds. It keeps polling at the usual rate and comes
+  back by itself when the board answers.
 - Album art is downloaded the moment Home Assistant pushes its link, never later. A Home Assistant
   art link stops working when Home Assistant restarts, and fetching an old one logged a failed
   login there ("Login attempt or request with invalid authentication"). Plugins get

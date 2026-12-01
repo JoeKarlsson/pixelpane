@@ -59,6 +59,23 @@ test('page loads with status, themes and a live preview', async ({ page, request
   expect(distinct).toBeGreaterThan(8);   // about one second: a 1 fps snapshot would show 1 or 2
 });
 
+// The board is on the office power strip: losing it is normal, so the page goes quietly
+// "Board offline" (no toast) and comes back on its own.
+test('an unreachable board shows Board offline and recovers', async ({ page }) => {
+  await page.route('**/api/health', (r) => r.abort('connectionrefused'));
+  await expect(page.locator('#stat')).toHaveText('Board offline');
+  await expect(page.locator('html')).toHaveClass(/\boffline\b/);
+  expect(await page.locator('main').evaluate((m) => m.inert)).toBe(true);
+  await page.evaluate(() => Promise.all([refresh(), pollNow()]));   // the 10 s and 2 s polls: neither throws
+  await expect(page.locator('#toast')).not.toHaveClass(/\bshow\b/);
+  await page.unroute('**/api/health');
+  await expect(page.locator('#stat')).toContainText('up ');
+  await expect(page.locator('html')).not.toHaveClass(/\boffline\b/);
+  expect(await page.locator('main').evaluate((m) => m.inert)).toBe(false);
+  // the browser itself logs each refused request; the page adds nothing of its own
+  page.errors = page.errors.filter((e) => !e.includes('net::ERR_CONNECTION_REFUSED'));
+});
+
 test('every Play now button plays its scene', async ({ page, request }) => {
   await pushData(request);
   const { themes } = await health(request);
