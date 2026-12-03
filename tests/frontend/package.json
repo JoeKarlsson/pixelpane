@@ -1,6 +1,10 @@
 {
   "name": "pixelpane-frontend-tests",
   "private": true,
-  "scripts": { "test": "playwright test" },
-  "devDependencies": { "@playwright/test": "1.65.0" }
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
 }
