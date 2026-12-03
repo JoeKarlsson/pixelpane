@@ -404,6 +404,8 @@ test('the header links take you round every page', async ({ page }) => {
 test('Move up near the top edge scrolls the page without making the other rows jump', async ({ page }) => {
   // The moved button gets focus, which scrolls it into view: that scroll is not a move,
   // so a row that didn't change place must not glide (FLIP measured in page coordinates).
+  // The playlist draws after /api/config, which can land after #footver under a loaded run.
+  await expect(page.locator('#rot li').nth(6)).toBeVisible();
   const drift = await page.evaluate(async () => {
     const rows = document.querySelectorAll('#rot li'), list = document.querySelector('#rot');
     scrollTo(0, rows[3].getBoundingClientRect().top + scrollY - 2);   // row 3 at the top, row 2 above the screen
