@@ -252,6 +252,13 @@ for unit in bluetooth.service hciuart.service udisks2.service; do
   fi
 done
 [ -e /etc/cloud/cloud-init.disabled ] || { touch /etc/cloud/cloud-init.disabled; echo "cloud-init disabled"; }
+# Trixie ships this world-readable and netplan warns "too open" on every boot. A
+# statoverride, not a chmod: dpkg would put the mode back on the next upgrade.
+netplan_cfg=/lib/netplan/00-network-manager-all.yaml
+if [ -f "$netplan_cfg" ] && ! dpkg-statoverride --list "$netplan_cfg" >/dev/null; then
+  dpkg-statoverride --update --add root root 0600 "$netplan_cfg"
+  echo "netplan config: root only"
+fi
 # Logs in RAM: fewer SD writes. They do not survive a reboot.
 write_file /etc/systemd/journald.conf.d/10-pixelpane.conf 644 <<'EOF'
 [Journal]
