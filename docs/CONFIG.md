@@ -73,13 +73,13 @@ upload them to it on the GIFs page, move GIFs into it with ✎, or put files in
 ## Appearance
 
 ```json
-"ui": {"theme": "dark", "accent": "#fdae84"}
+"ui": {"theme": "dark", "accent": "#ff9a2e"}
 ```
 
 | Key | Default | What it does |
 |-----|---------|--------------|
 | `theme` | `dark` | `dark`, `light`, or `auto` to follow each device's setting |
-| `accent` | `#fdae84` | The color of buttons, links and highlights, as `#rrggbb`. Text on it turns dark or light to stay readable |
+| `accent` | `#ff9a2e` | The pages' color when the board is off or shows nothing colorful, as `#rrggbb`; otherwise they take the color the board is showing. It's lightened until black text on it is readable |
 
 ## Plugins
 

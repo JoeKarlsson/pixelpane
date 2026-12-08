@@ -1,5 +1,8 @@
 """The web pages' one color, taken from what the board shows."""
+import json
+import re
 import unittest
+from pathlib import Path
 
 from PIL import Image
 
@@ -47,6 +50,24 @@ class LiveColorTest(unittest.TestCase):
     def test_health_carries_it(self):
         ctx = support.ctx_with()
         self.assertRegex(app.health(ctx.state)["live_color"], r"^#[0-9a-f]{6}$")
+
+
+class DefaultAccentTest(unittest.TestCase):
+    """The pages' fallback color is written in five places. They drifted once: default_config.json
+    kept the old terminal look's peach after the lit-pixels redesign moved the rest to amber."""
+
+    def test_every_default_accent_agrees(self):
+        root = Path(livecolor.__file__).parent
+        css = (root / "static" / "app.css").read_text()
+        found = {
+            "livecolor.LIVE_DEFAULT": livecolor.LIVE_DEFAULT,
+            "default_config.json ui.accent": json.loads((root / "default_config.json").read_text())["ui"]["accent"],
+            "settings.js DEFAULT_ACCENT": re.search(r"const DEFAULT_ACCENT = '(#[0-9a-f]{6})'",
+                                                    (root / "static" / "settings.js").read_text()).group(1),
+            "app.css --live": re.search(r"--live: (#[0-9a-f]{6});", css).group(1),
+            "app.css @property --live": re.search(r"@property --live \{[^}]*initial-value: (#[0-9a-f]{6})", css).group(1),
+        }
+        self.assertEqual(len({v.lower() for v in found.values()}), 1, found)
 
 
 if __name__ == "__main__":

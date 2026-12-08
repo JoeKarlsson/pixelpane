@@ -10,7 +10,7 @@
   "panel": {"cols": 32, "rows": 32},
   "allowed_hosts": [],
   "schedule": [],
-  "ui": {"theme": "dark", "accent": "#fdae84"},
+  "ui": {"theme": "dark", "accent": "#ff9a2e"},
   "themes": {"hemisphere": "north", "off": [], "custom": []},
   "data_ttl_minutes": {},
   "hidden_gifs": [],

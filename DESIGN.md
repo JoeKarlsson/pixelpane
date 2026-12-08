@@ -44,7 +44,7 @@ Tokens in `:root`, `pixelpane/static/app.css`. The board sets `data-theme` (`dar
 
 ### Where `--live` comes from
 
-The server samples the most vivid color on the board's current frame (`art_palette`), lightens it toward white until black text on it passes 4.5:1, and holds it for the whole scene (`livecolor.py`). When the board is off or shows nothing colorful, it uses the Appearance setting `ui.accent`, lightened the same way. The first `--live` is written into the page by the server in a nonced `<style>` so it paints in the right color at once (`web.py`, `page()`); after that every poll updates it (`applyLive` in `pixelpane/static/common.js`).
+The server samples the most vivid color on the board's current frame (`art_palette`), lightens it toward white until black text on it passes 4.5:1, and holds it for the whole scene (`livecolor.py`). When the board is off or shows nothing colorful, it uses the Appearance setting `ui.accent` (default `#ff9a2e`, the same in `default_config.json`, `LIVE_DEFAULT`, `settings.js` and `app.css`; `tests/test_live_color.py` fails if they drift), lightened the same way. The first `--live` is written into the page by the server in a nonced `<style>` so it paints in the right color at once (`web.py`, `page()`); after that every poll updates it (`applyLive` in `pixelpane/static/common.js`).
 
 **Accent rationing:** `--live` is the only color. Filled `--live` is for the one primary action in an area (`button.on`: Skip, Save playlist, Save); everything else uses it only as ink (links, the active nav underline, the current item). Switches use a white outline, not `--live` (`app.css`, "switches").
 
@@ -254,7 +254,6 @@ Patterns the code avoids on purpose (`app.css` comments):
 
 - Disabled buttons are not styled anywhere except the GIF pager; inputs have no disabled or invalid style beyond the native one.
 - Hover on inline links, playlist rows, the file picker and scene buttons: not styled beyond the default button hover.
-- The shipped default `ui.accent` is `#fdae84` (`default_config.json`), but the Settings page's Default button and `LIVE_DEFAULT` use `#ff9a2e` (`settings.js`, `livecolor.py`). Which one is meant as the default isn't recorded.
 - The spacing has no scale; values are picked per rule.
 - Board colors are per scene; this file lists only the shared ones in `kit.py` and `alerts.py`, not each plugin's palette.
 - Larger panels (64×64, 128×64) are supported in code but scenes still draw at 32×32 and scale up; no scene is designed for the extra pixels.
