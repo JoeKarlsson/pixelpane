@@ -6,6 +6,7 @@ Joe's verdicts on PixelPane. They stand until he changes them. Add each new one 
 
 - 2026-11-18: No access token for changes in the web UI. It runs on Joe's home network only; he asked three times to remove it and hates it. Never bring it back.
 - 2026-11-18: The look is option B, "lit pixels". The old terminal-window look is gone.
+- 2026-12-08: Controls get a 44 px tap target on touch screens only; desktop unchanged. Joe: 'y'
 
 ## GIFs
 

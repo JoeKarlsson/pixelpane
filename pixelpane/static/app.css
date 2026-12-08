@@ -469,7 +469,10 @@ button[aria-busy="true"] { cursor: progress; opacity: .6;   /* design-ok: busy s
   input[type=range] { height: 44px; }
   input, select, textarea { font-size: 1rem; }
   .gif button { min-width: 44px; min-height: 44px; }
-  .rot li button, #undo, #redo, .days button { min-width: 44px; }
+  .rot li button, #undo, #redo, .days button, #gpages button { min-width: 44px; }
+  /* a form checkbox sits in its label's row, and the 44 px label toggles it */
+  .form .field:has(> input[type=checkbox]) > label { grid-area: 1 / 1; display: flex; align-items: center; min-height: 44px; padding-inline-start: 26px; }
+  .form .field > input[type=checkbox] { grid-area: 1 / 1; align-self: center; }
   button.swatch, button.swatch:hover, button.swatch.on { width: 44px; height: 44px; }
   .checks label { min-height: 44px; }
   .gifs { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }   /* fits play, hide and edit at 44px */
