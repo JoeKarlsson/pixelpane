@@ -441,3 +441,15 @@ test('the live preview stops streaming while it is scrolled off screen', async (
   await page.evaluate(() => scrollTo(0, 0));
   await again;
 });
+
+test('on a phone the page never scrolls sideways', async ({ browser }) => {
+  // pointer: coarse gives inputs 16px text, which made two text fields sharing a row spill past 360-430px
+  for (const width of [320, 360, 390, 430]) {
+    const phone = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await phone.newPage();
+    await page.goto('/');
+    await expect(page.locator('#nsub')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px`).toBe(width);
+    await phone.close();
+  }
+});

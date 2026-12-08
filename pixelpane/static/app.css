@@ -167,7 +167,7 @@ code { font-family: var(--mono); font-size: .9em; color: var(--text); }
 /* Modes and notification rows: each field has its label above it */
 form.fields { align-items: end; }
 .lf { display: grid; gap: 4px; }
-.lf.grow { flex: 1 1 160px; min-width: 0; }
+.lf.grow { flex: 1 1 160px; min-width: 0; grid-template-columns: minmax(0, 1fr); }   /* an auto track takes the input's ~224px and spills past a 360-430px phone */
 #mins, #nsecs { width: 120px; }
 form.fields > label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
 .rot .grip { display: flex; }
