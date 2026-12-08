@@ -118,8 +118,6 @@ Metrics in `FONT_METRICS`, `pixelpane/gfx.py`. Text wider than 32 px scrolls at 
 - **Draw and Animate:** canvas up to 560 px wide beside a 178 px side column with the live board; phones show the canvas first, tools underneath where the thumb is (under 680 px).
 - **Spacing:** no scale tokens beyond `--gap`; values used are 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 32, 48 px.
 - **Line length:** body paragraphs cap at 62ch.
-- **Breakpoints:** 760 (`grid2` stacks), 680 (phones: Draw canvas first, Settings preview hidden, section list scrolls sideways, pager shortens), 560 (settings wide fields, mini preview 80 px), 420 and 370 (nav gaps tighten so all five links fit one row at 390 and 320), 1359 (Settings mini preview starts closed below it). Touch targets grow to 44 px under `pointer: coarse`.
-- **At 2560 px:** the 1040 px column stays centered on black; nothing stretches.
 - **Settings mini preview:** a 128 px live board fixed 16 px from the bottom-right corner; hidden on phones.
 
 ### The board
@@ -128,14 +126,29 @@ The panel is 32×32 lamps by default (`panel.cols`/`panel.rows` in `default_conf
 
 The page preview mirrors it: the `<canvas>` is 32×32, scaled with `image-rendering: pixelated`, up to 440 px wide, with a radial-gradient mask on top that cuts every pixel into a round lamp (`.panel::after`, one cell per `calc(100% / 32)`).
 
-## 5. Shapes and depth
+## 5. Responsive behavior
+
+All values from `pixelpane/static/app.css`. The pages are used from a phone as much as a laptop, so phones get their own rules.
+
+- **Breakpoints:**
+  - 1359 px and under: the Settings mini preview starts closed (`:353`).
+  - 760: the Control page's preview-beside-controls `.grid2` stacks to one column (`:80`).
+  - 680 (phones): `--gap` drops to 36 px; Draw and Animate show the canvas first with the tools under it where the thumb is (`:373`, `:392`, `:483-490`); the Settings mini preview is hidden so it never covers a field; the Settings section list becomes one row that scrolls sideways (`:494`); the GIF pager drops far pages for a gap (`:231`); the draft view shrinks to 192 px (`:292`).
+  - 560: wide settings fields drop to one column (`:183`), plugin metadata stacks (`:363`), the mini preview is 80 px (`:351`).
+  - 420 and 370: nav gaps tighten (and links drop to `--fs-s` at 370) so all five links fit one row at 390 and 320 (`:491-492`).
+- **Phone (390 and 320 px):** measured headless in Chromium as a touch phone (2026-12-08) on Control, GIFs, Draw, Animate and Settings: no page scrolls sideways at 320, 360, 375, 390, 414 or 430 px. The only things wider than the screen are the two strips meant to scroll on their own: the Animate frame strip (`.strip`, `overflow-x: auto`, `:412`) and the Settings section list. The Control page used to scroll sideways at 360-430 px (the Message and Second line fields spilled past their shared row); fixed 2026-12-08 with `minmax(0, 1fr)` on `.lf.grow` (`:170`) and guarded by a phone test in `tests/frontend/control-page.spec.js`.
+- **Wide (2560 px):** header, `main` and footer stop at `max-width: 1040px` and stay centered on the page background (`:52`, `:57`); nothing stretches. The Draw canvas caps at 560 px, the Control preview at 440 px.
+- **Touch:** under `pointer: coarse` (`:462-476`) buttons, selects, text inputs, nav links, section links and footer links get `min-height: 44px`; nav links also `min-width: 44px`; labels around checkboxes become 44 px rows; range inputs are 44 px tall; color swatches grow from 28 to 44 px; GIF card buttons are 44x44 and the GIF grid widens to a 170 px minimum so play, hide and edit fit; inputs use 16 px text so iOS doesn't zoom on focus; the shift-click hint is hidden (`:221`). With a mouse (`pointer: fine`, `:199`) GIF cards size from `--thumb`. No `(hover: hover)` rules. Measured on a 390 px touch phone, every button and field met 44 px except the GIF pager's page numbers (40x44), the plugin name links on the Control page (22 px tall text links) and the Settings form checkboxes (18 px boxes with a separate `<label for>` above them, which also toggles them).
+- **Draw canvas:** the 32x32 grid is a `<canvas>` at `width: 100%` up to 560 px, `image-rendering: pixelated` so cells stay square, with `touch-action: none` (`:394`) so a finger draws instead of scrolling; drawing uses pointer events with pointer capture (`pixelpane/static/draw.js:124-131`). No device pixel ratio handling: the canvas is 32x32 and the browser scales it up pixelated.
+
+## 6. Shapes and depth
 
 - **Radii** (`app.css`): buttons and the toast 22 px (pill); inputs, selects, textareas, playlist rows, logs, the skip link 10 px; GIF cards 12 px; mini preview 14 px; dialogs 16 px; draft thumbnails 6 px; swatches, brand dot and scene thumbnails round.
 - **Borders:** 2 px solid `--line` on controls; 1 px on GIF card buttons; 2 px `--line-soft` on dialogs and the mini preview; 3 px left rule in `--line-soft` on schedule rules and plugin items (`--live-ink` on the rule running now).
 - **Shadows:** none, except the keyboard cursor on the Draw canvas (`box-shadow: 0 0 0 4px #000` under a 2 px white outline, so it reads on any pixel).
 - **Depth:** dialogs are opaque on a solid `#000c` backdrop, no blur.
 
-## 6. Components
+## 7. Components
 
 ### Buttons
 
@@ -204,7 +217,7 @@ Plugin settings open in a `<dialog>`: `min(580px, 100svw - 32px)` wide, `--bg`, 
 
 Notifications come in four styles: classic, banner, burst and ticker (`alerts.py`, `NOTIFY_STYLES` in `web.py`). ON AIR is a pulsing red rounded frame (radius 4, 2 px) with the two words stacked in `6x10`. Every icon animates ("no status screen is ever still", `kit.animated_icon`).
 
-## 7. Motion
+## 8. Motion
 
 Tokens in `:root`, `app.css`:
 
@@ -223,7 +236,7 @@ Reduced motion (`prefers-reduced-motion: reduce`): with a mouse, every transitio
 
 The board animates continuously by design; transitions between scenes come from the `effects` plugin. Room-light dimming (`room_light`) changes brightness, not motion.
 
-## 8. Do's and don'ts
+## 9. Do's and don'ts
 
 From `DECISIONS.md`:
 
@@ -244,16 +257,17 @@ Patterns the code avoids on purpose (`app.css` comments):
 - No blur behind dialogs; no inline styles (the CSP forbids them; the first `--live` comes in a nonced `<style>`).
 - No layout shift: fixed-size LED title, label swaps in one grid cell, loading sections held hidden.
 
-## 9. Example prompts
+## 10. Example prompts
 
 1. "Add a 'Restart board' button to the Settings page's System section: a default PixelPane button (Mona Sans 0.875rem 600, 2 px `--line` border, 22 px radius, 40 px min height, 44 px on touch) that turns `armed` (`--danger` fill) on first click and needs a second click to confirm; show the result in the toast, errors in an `.err` line next to it."
 2. "Add a 'Now playing' row under the LED title on the Control page: plain `--dim` text at 0.875rem with tabular numbers for the time, no chip, no new color; if it needs emphasis use `--live-ink`, never a second hue."
 3. "Make a new 32×32 board scene for rain: black background, drops in the time-of-day color from `kit.time_color`, any text in `tom-thumb` or `5x7`, scrolling with `kit.scroll_text` if wider than 32 px, and an 8×8 animated icon; it must keep moving (no still frames)."
 
-## 10. Known gaps
+## 11. Known gaps
 
 - Disabled buttons are not styled anywhere except the GIF pager; inputs have no disabled or invalid style beyond the native one.
 - Hover on inline links, playlist rows, the file picker and scene buttons: not styled beyond the default button hover.
 - The spacing has no scale; values are picked per rule.
+- Touch targets under 44 px on a phone: the GIF pager's page numbers (40 px wide), the plugin name links on the Control page (22 px tall) and the Settings form checkboxes (18 px, with a separate label above that also toggles them). Growing them changes the look, so they wait for Joe.
 - Board colors are per scene; this file lists only the shared ones in `kit.py` and `alerts.py`, not each plugin's palette.
 - Larger panels (64×64, 128×64) are supported in code but scenes still draw at 32×32 and scale up; no scene is designed for the extra pixels.
