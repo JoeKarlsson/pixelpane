@@ -41,6 +41,13 @@ write_file() {
   install_file "$tmp" "$1" "$2"; rm -f "$tmp"
 }
 
+# join_group <group>: add the pixelpane user only if it isn't a member yet. usermod
+# rewrites /etc/passwd under a lock even when nothing changes, so every deploy read
+# as an account change in the Pi's file monitoring (2026-12-08).
+join_group() {
+  id -nG pixelpane | tr ' ' '\n' | grep -qx "$1" || usermod -a -G "$1" pixelpane
+}
+
 echo "== packages"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
   git build-essential cmake python3-dev python3-venv python3-flask python3-pil python3-numpy \
@@ -101,8 +108,8 @@ fi
 
 echo "== user + state dir"
 id pixelpane >/dev/null 2>&1 || useradd --system --home-dir "$VAR" --shell /usr/sbin/nologin pixelpane
-usermod -a -G video pixelpane
-getent group gpio >/dev/null && usermod -a -G gpio pixelpane
+join_group video
+getent group gpio >/dev/null && join_group gpio
 install -d -o pixelpane -g pixelpane -m 755 "$VAR" "$VAR/uploads" "$VAR/cache"
 chown -R pixelpane:pixelpane "$VAR"   # also fixes files carried over from an older install
 # vcgencmd (undervoltage/throttle flags) needs /dev/vcio; let the video group read it.
