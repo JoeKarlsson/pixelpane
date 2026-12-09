@@ -45,7 +45,7 @@ write_file() {
 # rewrites /etc/passwd under a lock even when nothing changes, so every deploy read
 # as an account change in the Pi's file monitoring (2026-12-08).
 join_group() {
-  id -nG pixelpane | tr ' ' '\n' | grep -qx "$1" || usermod -a -G "$1" pixelpane
+  [[ " $(id -nG pixelpane) " == *" $1 "* ]] || usermod -a -G "$1" pixelpane
 }
 
 echo "== packages"
