@@ -1,4 +1,4 @@
-"""install.sh's join_group touches /etc/passwd only when the user lacks the group."""
+"""install.sh helpers, run with stubbed system commands."""
 import pathlib
 import re
 import subprocess
@@ -29,6 +29,34 @@ class JoinGroupTest(unittest.TestCase):
 
     def test_group_name_must_match_whole(self):
         self.assertEqual(self.run_join_group("pixelpane videox", "video"), ["-a -G video pixelpane"])
+
+
+class FixVcioGroupTest(unittest.TestCase):
+    def run_fix_vcio_group(self, groups, trigger_ok=True):
+        """Runs fix_vcio_group with stub stat/udevadm; `groups` are what stat reports, in order."""
+        func = re.search(r"^fix_vcio_group\(\) \{.*?^\}", INSTALL.read_text(), re.M | re.S)
+        self.assertIsNotNone(func, "install.sh has no fix_vcio_group function")
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = pathlib.Path(tmp, "udevadm-calls")
+            answers = pathlib.Path(tmp, "stat-answers")
+            answers.write_text("\n".join(groups) + "\n")
+            script = (f'stat() {{ head -1 "{answers}"; sed -i.bak 1d "{answers}"; }}\n'
+                      f'udevadm() {{ echo "$1" >> "{calls}"; {"true" if trigger_ok else "false"}; }}\n'
+                      f"{func.group(0).replace('/dev/vcio ]', '/dev/null ]')}\nfix_vcio_group\n")
+            out = subprocess.run(["bash", "-euo", "pipefail", "-c", script], check=True,
+                                 capture_output=True, text=True).stdout
+            return (calls.read_text().split() if calls.exists() else []), out
+
+    def test_right_group_is_left_alone(self):
+        self.assertEqual(self.run_fix_vcio_group(["video"]), ([], ""))
+
+    def test_wrong_group_is_retriggered_quietly_when_it_takes(self):
+        self.assertEqual(self.run_fix_vcio_group(["root", "video"]), (["trigger", "settle"], ""))
+
+    def test_failed_trigger_is_reported(self):
+        calls, out = self.run_fix_vcio_group(["root", "root"], trigger_ok=False)
+        self.assertEqual(calls, ["trigger"])
+        self.assertIn("NOT in the video group", out)
 
 
 if __name__ == "__main__":

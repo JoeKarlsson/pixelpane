@@ -19,7 +19,7 @@ BOOT=/boot/firmware
 #   PIXELPANE_TZ=America/Chicago   PIXELPANE_WIFI_COUNTRY=US
 # shellcheck source=/dev/null
 [ -f "$REPO/deploy.env" ] && . "$REPO/deploy.env"
-MODEL="$(tr -d '\0' < /proc/device-tree/model 2>/dev/null || true)"
+MODEL="$(tr -d '\0' < /proc/device-tree/model 2>/dev/null || true)"   # no device tree off a Pi: run as not-a-Pi-5
 case "$MODEL" in *"Raspberry Pi 5"*) PI5=1 ;; *) PI5=0 ;; esac
 echo "== $MODEL"
 
@@ -39,6 +39,16 @@ install_file() {
 write_file() {
   local tmp; tmp=$(mktemp); cat > "$tmp"
   install_file "$tmp" "$1" "$2"; rm -f "$tmp"
+}
+
+# fix_vcio_group: apply the vcio udev rule now instead of at the next boot, and say
+# so when /dev/vcio still isn't in the video group (the status page's power flags fail).
+fix_vcio_group() {
+  [ -e /dev/vcio ] || return 0
+  [ "$(stat -c %G /dev/vcio)" = video ] && return 0
+  udevadm trigger --name-match=vcio && udevadm settle
+  [ "$(stat -c %G /dev/vcio)" = video ] \
+    || echo "/dev/vcio NOT in the video group: undervoltage/throttle flags will fail"
 }
 
 # join_group <group>: add the pixelpane user only if it isn't a member yet. usermod
@@ -67,7 +77,10 @@ if [ -d /opt/graffiti ] || [ -f /etc/systemd/system/graffiti.service ]; then
     mv /opt/graffiti/rpi-rgb-led-matrix "$PREFIX/"
   fi
   rm -rf /opt/graffiti   # its venv has the old path baked in; a new one is built below
-  id graffiti >/dev/null 2>&1 && userdel graffiti 2>/dev/null || true
+  if id graffiti >/dev/null 2>&1; then
+    # Warn, don't exit: the branch above is gone, so a rerun would never retry this.
+    userdel graffiti || echo "old graffiti user NOT removed: run 'userdel graffiti' by hand"
+  fi
   changed=1
 fi
 
@@ -88,7 +101,8 @@ else
 echo "== rpi-rgb-led-matrix @ ${LIB_COMMIT:0:7}"
 LIB="$PREFIX/rpi-rgb-led-matrix"
 [ -d "$LIB/.git" ] || git clone -q "$LIB_URL" "$LIB"
-git config --global --add safe.directory "$LIB" 2>/dev/null || true
+git config --global --get-all --fixed-value safe.directory "$LIB" >/dev/null \
+  || git config --global --add safe.directory "$LIB"   # --add alone appended a copy on every run
 if [ "$(git -C "$LIB" rev-parse HEAD)" != "$LIB_COMMIT" ] || [ ! -x "$LIB/utils/led-image-viewer" ]; then
   git -C "$LIB" fetch -q origin
   git -C "$LIB" checkout -q "$LIB_COMMIT"
@@ -116,7 +130,7 @@ chown -R pixelpane:pixelpane "$VAR"   # also fixes files carried over from an ol
 write_file /etc/udev/rules.d/99-pixelpane-vcio.rules 644 <<'EOF'
 KERNEL=="vcio", GROUP="video", MODE="0660"
 EOF
-[ "$(stat -c %G /dev/vcio)" = video ] || udevadm trigger --name-match=vcio 2>/dev/null || true
+fix_vcio_group
 
 echo "== app + gifs"
 # The deployed copy is the source of truth; --delete keeps the Pi in sync with it.
