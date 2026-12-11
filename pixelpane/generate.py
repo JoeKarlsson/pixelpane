@@ -307,7 +307,10 @@ def _draw_static(layer: dict, frame: int) -> Image.Image | None:
     d = ImageDraw.Draw(img)
     kind, col = layer.get("type"), _color(layer.get("color")) + (255,)
     fill = layer.get("fill", True) is not False
-    n = lambda k, dflt=0, lo=-PAD, hi=W + PAD: _num(layer.get(k), dflt, lo, hi)  # noqa: E731
+
+    def n(k, dflt=0, lo=-PAD, hi=W + PAD):
+        return _num(layer.get(k), dflt, lo, hi)
+
     P = PAD
     if kind == "rect":
         x, y = n("x"), n("y")

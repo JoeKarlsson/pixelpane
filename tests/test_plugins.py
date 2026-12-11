@@ -5,13 +5,12 @@ import unittest
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import plugin  # noqa: E402
-from pixelpane.app import Player, health  # noqa: E402
-from pixelpane.display import FakeDisplay  # noqa: E402
-from pixelpane.plugin import PLUGINS, SCENES  # noqa: E402
-from pixelpane.state import GifLibrary, State  # noqa: E402
-from pixelpane.web import create_app  # noqa: E402
+from pixelpane import plugin
+from pixelpane.app import Player, health
+from pixelpane.display import FakeDisplay
+from pixelpane.plugin import PLUGINS, SCENES
+from pixelpane.state import GifLibrary, State
+from pixelpane.web import create_app
 
 
 class RegistryTest(unittest.TestCase):

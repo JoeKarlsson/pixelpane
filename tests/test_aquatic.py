@@ -6,10 +6,9 @@ import numpy as np
 
 from tests import support
 
-support.load_plugins()
-from pixelpane.plugin import PLUGINS, SCENES  # noqa: E402
-from pixelpane.plugins import aquatic  # noqa: E402
-from pixelpane.testing import render  # noqa: E402
+from pixelpane.plugin import PLUGINS, SCENES
+from pixelpane.plugins import aquatic
+from pixelpane.testing import render
 
 START = datetime(2026, 10, 1, 9, 0)
 

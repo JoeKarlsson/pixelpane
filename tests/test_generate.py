@@ -7,11 +7,10 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import generate  # noqa: E402
-from pixelpane.app import health  # noqa: E402
-from pixelpane.state import GifLibrary, State  # noqa: E402
-from pixelpane.web import create_app  # noqa: E402
+from pixelpane import generate
+from pixelpane.app import health
+from pixelpane.state import GifLibrary, State
+from pixelpane.web import create_app
 
 SPEC = {
     "name": "Test Rocket", "category": "Space", "seconds": 2, "fps": 10,

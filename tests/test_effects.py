@@ -7,13 +7,12 @@ from PIL import Image
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import plugin  # noqa: E402
-from pixelpane.app import Player  # noqa: E402
-from pixelpane.display import FakeDisplay  # noqa: E402
-from pixelpane.plugins import effects  # noqa: E402
-from pixelpane.state import GifLibrary, State  # noqa: E402
-from pixelpane.testing import FakeCtx  # noqa: E402
+from pixelpane import plugin
+from pixelpane.app import Player
+from pixelpane.display import FakeDisplay
+from pixelpane.plugins import effects
+from pixelpane.state import GifLibrary, State
+from pixelpane.testing import FakeCtx
 
 RED, BLUE = (255, 0, 0), (0, 0, 255)
 
@@ -95,7 +94,10 @@ class TransitionTest(unittest.TestCase):
     def test_every_style_goes_from_the_old_scene_to_the_new(self):
         a, b = Image.new("RGB", (32, 32), RED), Image.new("RGB", (32, 32), BLUE)
         order = np.random.default_rng(1).permutation(32 * 32)
-        dist = lambda img, ref: np.abs(np.asarray(img, int) - np.asarray(ref, int)).mean()  # noqa: E731
+
+        def dist(img, ref):
+            return np.abs(np.asarray(img, int) - np.asarray(ref, int)).mean()
+
         for style in effects.STYLES:
             early, late = effects.blend(a, b, 0.1, style, order), effects.blend(a, b, 0.9, style, order)
             self.assertEqual(early.size, (32, 32), style)

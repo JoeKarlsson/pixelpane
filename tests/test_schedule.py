@@ -5,12 +5,11 @@ from unittest import mock
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import schedule, schema  # noqa: E402
-from pixelpane.app import Player, health  # noqa: E402
-from pixelpane.display import FakeDisplay  # noqa: E402
-from pixelpane.state import GifLibrary, State  # noqa: E402
-from pixelpane.web import create_app  # noqa: E402
+from pixelpane import schedule, schema
+from pixelpane.app import Player, health
+from pixelpane.display import FakeDisplay
+from pixelpane.state import GifLibrary, State
+from pixelpane.web import create_app
 
 NIGHT = {"label": "Night", "days": [4], "from": "23:00", "to": "07:00", "action": "off"}   # Friday night
 FRI = datetime(2026, 10, 16)   # a Friday

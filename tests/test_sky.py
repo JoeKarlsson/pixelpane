@@ -5,10 +5,9 @@ from zoneinfo import ZoneInfo
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import astro  # noqa: E402
-from pixelpane.plugin import SCENES  # noqa: E402
-from pixelpane.plugins import sky  # noqa: E402
+from pixelpane import astro
+from pixelpane.plugin import SCENES
+from pixelpane.plugins import sky
 
 CHICAGO = ZoneInfo("America/Chicago")
 

@@ -8,12 +8,11 @@ from PIL import Image
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import gfx, kit  # noqa: E402
-from pixelpane.plugin import SCENES  # noqa: E402
-from pixelpane.plugins.homelab import lab_pages  # noqa: E402
-from pixelpane.plugins.now_playing import ArtCache, album_art, cd_frame, prefetch_new_art  # noqa: E402
-from pixelpane.plugins.weather import WEATHER_ICON  # noqa: E402
+from pixelpane import gfx, kit
+from pixelpane.plugin import SCENES
+from pixelpane.plugins.homelab import lab_pages
+from pixelpane.plugins.now_playing import ArtCache, album_art, cd_frame, prefetch_new_art
+from pixelpane.plugins.weather import WEATHER_ICON
 
 LAB = {"alerts": 0, "warnings": 0, "checks_total": 159, "checks_passing": 158,
        "hosts": [{"name": "P1", "cpu": 9, "temp": 115}, {"name": "P2", "cpu": 82, "temp": 111}],

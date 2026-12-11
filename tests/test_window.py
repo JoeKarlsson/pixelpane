@@ -3,12 +3,9 @@ from datetime import datetime
 
 import numpy as np
 
-from tests import support
-
-support.load_plugins()
-from pixelpane.plugin import SCENES  # noqa: E402
-from pixelpane.plugins import window  # noqa: E402
-from pixelpane.testing import FakeCtx, render  # noqa: E402
+from pixelpane.plugin import SCENES
+from pixelpane.plugins import window
+from pixelpane.testing import FakeCtx, render
 
 NOON = datetime(2026, 7, 10, 13, 0)
 

@@ -7,7 +7,7 @@ from PIL import Image
 
 from tests import support
 
-from pixelpane import display  # noqa: E402
+from pixelpane import display
 
 
 class FakePio:

@@ -6,12 +6,11 @@ from PIL import Image
 
 from tests import support
 
-support.load_plugins()
-from pixelpane.app import health  # noqa: E402
-from pixelpane.plugin import SCENES  # noqa: E402
-from pixelpane.sketch import Sketch  # noqa: E402
-from pixelpane.state import VAR, GifLibrary, State  # noqa: E402
-from pixelpane.web import create_app  # noqa: E402
+from pixelpane.app import health
+from pixelpane.plugin import SCENES
+from pixelpane.sketch import Sketch
+from pixelpane.state import VAR, GifLibrary, State
+from pixelpane.web import create_app
 
 
 def frame(color, size=(32, 32)):

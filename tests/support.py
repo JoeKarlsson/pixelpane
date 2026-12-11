@@ -1,7 +1,7 @@
 """Test fixtures: a throwaway GIF library and state dir, set up before pixelpane is imported.
 
-pixelpane.state reads PIXELPANE_HOME / PIXELPANE_STATE at import time, so every
-test module imports this first.
+pixelpane.state reads PIXELPANE_HOME / PIXELPANE_STATE at import time, so the tests
+package (tests/__init__.py) imports this before any test module runs.
 """
 import os
 import random

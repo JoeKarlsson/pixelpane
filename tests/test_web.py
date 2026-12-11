@@ -11,11 +11,10 @@ from PIL import Image
 
 from tests import support
 
-support.load_plugins()
-from pixelpane.app import health  # noqa: E402
-from pixelpane.state import GifLibrary, State  # noqa: E402
-from pixelpane import web  # noqa: E402
-from pixelpane.web import create_app  # noqa: E402
+from pixelpane.app import health
+from pixelpane.state import GifLibrary, State
+from pixelpane import web
+from pixelpane.web import create_app
 
 FONT = "/static/fonts/mona-sans-latin.0a047cf9.woff2"
 

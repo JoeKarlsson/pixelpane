@@ -442,7 +442,10 @@ class Corner:
         placed; None when no corner has room."""
         if self.choice != "auto":
             return self.choice
-        fits = lambda c: not any(overlaps(rect(img, size, c), r) for r in placed)  # noqa: E731
+
+        def fits(c):
+            return not any(overlaps(rect(img, size, c), r) for r in placed)
+
         free = [c for c in self.scores if fits(c)] or [c for c in CORNERS[1:] if fits(c)]
         if not free:
             return None

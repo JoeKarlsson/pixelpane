@@ -6,9 +6,9 @@ from pathlib import Path
 
 from PIL import Image
 
-from tests import support  # noqa: F401  (sets up a scratch board before pixelpane loads)
+from tests import support
 
-from pixelpane import app, livecolor  # noqa: E402
+from pixelpane import app, livecolor
 
 
 class LiveColorTest(unittest.TestCase):

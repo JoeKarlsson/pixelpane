@@ -12,13 +12,12 @@ from PIL import Image
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import plugin  # noqa: E402
-from pixelpane.app import Player  # noqa: E402
-from pixelpane.display import FakeDisplay  # noqa: E402
-from pixelpane.plugins import now_playing, room_light, window  # noqa: E402
-from pixelpane.state import GifLibrary, State  # noqa: E402
-from pixelpane.testing import render  # noqa: E402
+from pixelpane import plugin
+from pixelpane.app import Player
+from pixelpane.display import FakeDisplay
+from pixelpane.plugins import now_playing, room_light, window
+from pixelpane.state import GifLibrary, State
+from pixelpane.testing import render
 
 PLAYING = {"title": "Midnight City", "artist": "M83", "state": "playing"}
 

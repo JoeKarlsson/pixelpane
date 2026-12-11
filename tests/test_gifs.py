@@ -7,8 +7,7 @@ from PIL import Image, UnidentifiedImageError
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import state as st  # noqa: E402
+from pixelpane import state as st
 
 
 class GifLibraryTest(unittest.TestCase):

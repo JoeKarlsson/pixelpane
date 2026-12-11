@@ -4,11 +4,8 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from tests import support
-
-support.load_plugins()
-from pixelpane.plugins.homelab import lab_pages  # noqa: E402
-from pixelpane.testing import render  # noqa: E402
+from pixelpane.plugins.homelab import lab_pages
+from pixelpane.testing import render
 
 AFTERNOON = datetime(2026, 10, 13, 15, 5, 7)
 

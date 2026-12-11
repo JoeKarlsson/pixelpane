@@ -1,9 +1,6 @@
 import unittest
 
-from tests import support
-
-support.load_plugins()
-from pixelpane import schema  # noqa: E402
+from pixelpane import schema
 
 
 class SchemaTest(unittest.TestCase):

@@ -5,8 +5,7 @@ from unittest import mock
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import state as st  # noqa: E402  (support sets the env first)
+from pixelpane import state as st
 
 
 class StateTest(unittest.TestCase):

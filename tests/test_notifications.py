@@ -4,12 +4,11 @@ from datetime import datetime
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import schema  # noqa: E402
-from pixelpane.plugin import SCENES  # noqa: E402
-from pixelpane.plugins import alerts, triggers  # noqa: E402
-from pixelpane.testing import render  # noqa: E402
-from pixelpane.web import create_app  # noqa: E402
+from pixelpane import schema
+from pixelpane.plugin import SCENES
+from pixelpane.plugins import alerts, triggers
+from pixelpane.testing import render
+from pixelpane.web import create_app
 
 
 def moving(frames):

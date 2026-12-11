@@ -7,12 +7,11 @@ import numpy as np
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import kit  # noqa: E402
-from pixelpane.plugin import SCENES  # noqa: E402
-from pixelpane.plugins import tiles  # noqa: E402
-from pixelpane.plugins.weather import WEATHER_ICON  # noqa: E402
-from pixelpane.testing import render  # noqa: E402
+from pixelpane import kit
+from pixelpane.plugin import SCENES
+from pixelpane.plugins import tiles
+from pixelpane.plugins.weather import WEATHER_ICON
+from pixelpane.testing import render
 
 DEFAULTS = {"temp_unit": "F", "humidity_low": 30, "humidity_high": 60, "co2_high": 1200}
 
@@ -96,7 +95,10 @@ class ReadingSceneTest(unittest.TestCase):
     def test_sent_history_draws_a_sparkline_and_trend(self):
         flat = self.frames({"kind": "temp", "value": 72})[-1][0]
         rising = self.frames({"kind": "temp", "value": 72, "history": [66, 67, 68, 69, 70, 71]})[-1][0]
-        bottom = lambda img: sum(sum(img.getpixel((x, 30))) for x in range(32))  # noqa: E731
+
+        def bottom(img):
+            return sum(sum(img.getpixel((x, 30))) for x in range(32))
+
         self.assertGreater(bottom(rising), bottom(flat))
 
 

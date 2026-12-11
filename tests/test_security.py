@@ -7,12 +7,11 @@ from unittest import mock
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import generate, web  # noqa: E402
-from pixelpane.app import health  # noqa: E402
-from pixelpane.plugins.now_playing import ArtCache  # noqa: E402
-from pixelpane.state import GifLibrary, State  # noqa: E402
-from pixelpane.web import create_app, host_allowed  # noqa: E402
+from pixelpane import generate, web
+from pixelpane.app import health
+from pixelpane.plugins.now_playing import ArtCache
+from pixelpane.state import GifLibrary, State
+from pixelpane.web import create_app, host_allowed
 
 
 class SecurityTest(unittest.TestCase):

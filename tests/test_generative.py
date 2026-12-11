@@ -5,12 +5,11 @@ from unittest import mock
 
 from tests import support
 
-support.load_plugins()
-from pixelpane.app import Player  # noqa: E402
-from pixelpane.display import FakeDisplay  # noqa: E402
-from pixelpane.plugin import PICKERS, PLUGINS, SCENES  # noqa: E402
-from pixelpane.plugins import generative  # noqa: E402
-from pixelpane.state import GifLibrary, State  # noqa: E402
+from pixelpane.app import Player
+from pixelpane.display import FakeDisplay
+from pixelpane.plugin import PICKERS, PLUGINS, SCENES
+from pixelpane.plugins import generative
+from pixelpane.state import GifLibrary, State
 
 NEW = ["lava", "smog", "ripples", "reaction", "sand", "aurora", "fireflies", "aquarium", "snake", "hourglass"]
 

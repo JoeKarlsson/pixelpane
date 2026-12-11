@@ -6,10 +6,9 @@ from PIL import Image
 
 from tests import support
 
-support.load_plugins()
-from pixelpane import gfx  # noqa: E402
-from pixelpane.plugin import SCENES  # noqa: E402
-from pixelpane.seasons import THEMES  # noqa: E402
+from pixelpane import gfx
+from pixelpane.plugin import SCENES
+from pixelpane.seasons import THEMES
 
 
 def frames(name, ctx, secs=3, **params):
