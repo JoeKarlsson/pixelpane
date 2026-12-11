@@ -1,4 +1,5 @@
 """install.sh helpers, run with stubbed system commands."""
+import os
 import pathlib
 import re
 import subprocess
@@ -57,6 +58,56 @@ class FixVcioGroupTest(unittest.TestCase):
         calls, out = self.run_fix_vcio_group(["root", "root"], trigger_ok=False)
         self.assertEqual(calls, ["trigger"])
         self.assertIn("NOT in the video group", out)
+
+
+class RemoveGraffitiUserTest(unittest.TestCase):
+    def run_remove_graffiti_user(self, user_exists, userdel_ok):
+        """Runs remove_graffiti_user with stub id/userdel; returns (userdel calls, stdout)."""
+        func = re.search(r"^remove_graffiti_user\(\) \{.*?^\}", INSTALL.read_text(), re.M | re.S)
+        self.assertIsNotNone(func, "install.sh has no remove_graffiti_user function")
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = pathlib.Path(tmp, "userdel-calls")
+            script = (f'id() {{ {"true" if user_exists else "false"}; }}\n'
+                      f'userdel() {{ echo "$*" >> "{calls}"; {"true" if userdel_ok else "false"}; }}\n'
+                      f"{func.group(0)}\nremove_graffiti_user\n")
+            out = subprocess.run(["bash", "-euo", "pipefail", "-c", script], check=True,
+                                 capture_output=True, text=True).stdout
+            return (calls.read_text().splitlines() if calls.exists() else []), out
+
+    def test_missing_user_is_left_alone(self):
+        self.assertEqual(self.run_remove_graffiti_user(False, True), ([], ""))
+
+    def test_user_is_removed_quietly(self):
+        self.assertEqual(self.run_remove_graffiti_user(True, True), (["graffiti"], ""))
+
+    def test_failed_userdel_is_reported(self):
+        calls, out = self.run_remove_graffiti_user(True, False)
+        self.assertEqual(calls, ["graffiti"])
+        self.assertIn("old graffiti user NOT removed", out)
+
+
+class TrustGitDirTest(unittest.TestCase):
+    def run_trust_git_dir(self, global_config, runs=1):
+        """Runs trust_git_dir `runs` times against `global_config` as git's global config."""
+        func = re.search(r"^trust_git_dir\(\) \{.*?^\}", INSTALL.read_text(), re.M | re.S)
+        self.assertIsNotNone(func, "install.sh has no trust_git_dir function")
+        script = f"{func.group(0)}\n" + "trust_git_dir /opt/pixelpane/lib\n" * runs
+        return subprocess.run(["bash", "-euo", "pipefail", "-c", script], capture_output=True,
+                              env={"PATH": os.environ["PATH"], "GIT_CONFIG_GLOBAL": str(global_config),
+                                   "GIT_CONFIG_NOSYSTEM": "1"})
+
+    def test_entry_is_added_once_across_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = pathlib.Path(tmp, "gitconfig")
+            self.assertEqual(self.run_trust_git_dir(config, runs=3).returncode, 0)
+            entries = subprocess.run(["git", "config", "--file", str(config), "--get-all",
+                                      "safe.directory"], capture_output=True, text=True, check=True)
+            self.assertEqual(entries.stdout.splitlines(), ["/opt/pixelpane/lib"])
+
+    def test_failed_add_stops_the_install(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            unwritable = pathlib.Path(tmp, "no-such-dir", "gitconfig")
+            self.assertNotEqual(self.run_trust_git_dir(unwritable).returncode, 0)
 
 
 if __name__ == "__main__":

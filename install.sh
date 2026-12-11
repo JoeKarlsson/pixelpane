@@ -51,6 +51,20 @@ fix_vcio_group() {
     || echo "/dev/vcio NOT in the video group: undervoltage/throttle flags will fail"
 }
 
+# remove_graffiti_user: drop the old project's user, warning (not exiting) on failure:
+# the migration branch that calls this is gone on the next run, so it would never retry.
+remove_graffiti_user() {
+  id graffiti >/dev/null 2>&1 || return 0
+  userdel graffiti || echo "old graffiti user NOT removed: run 'userdel graffiti' by hand"
+}
+
+# trust_git_dir <dir>: let root's git use a checkout it doesn't own, adding the
+# safe.directory entry only when missing (--add alone appended a copy on every run).
+trust_git_dir() {
+  git config --global --get-all --fixed-value safe.directory "$1" >/dev/null \
+    || git config --global --add safe.directory "$1"
+}
+
 # join_group <group>: add the pixelpane user only if it isn't a member yet. usermod
 # rewrites /etc/passwd under a lock even when nothing changes, so every deploy read
 # as an account change in the Pi's file monitoring (2026-12-08).
@@ -77,10 +91,7 @@ if [ -d /opt/graffiti ] || [ -f /etc/systemd/system/graffiti.service ]; then
     mv /opt/graffiti/rpi-rgb-led-matrix "$PREFIX/"
   fi
   rm -rf /opt/graffiti   # its venv has the old path baked in; a new one is built below
-  if id graffiti >/dev/null 2>&1; then
-    # Warn, don't exit: the branch above is gone, so a rerun would never retry this.
-    userdel graffiti || echo "old graffiti user NOT removed: run 'userdel graffiti' by hand"
-  fi
+  remove_graffiti_user
   changed=1
 fi
 
@@ -101,8 +112,7 @@ else
 echo "== rpi-rgb-led-matrix @ ${LIB_COMMIT:0:7}"
 LIB="$PREFIX/rpi-rgb-led-matrix"
 [ -d "$LIB/.git" ] || git clone -q "$LIB_URL" "$LIB"
-git config --global --get-all --fixed-value safe.directory "$LIB" >/dev/null \
-  || git config --global --add safe.directory "$LIB"   # --add alone appended a copy on every run
+trust_git_dir "$LIB"
 if [ "$(git -C "$LIB" rev-parse HEAD)" != "$LIB_COMMIT" ] || [ ! -x "$LIB/utils/led-image-viewer" ]; then
   git -C "$LIB" fetch -q origin
   git -C "$LIB" checkout -q "$LIB_COMMIT"
